@@ -1,0 +1,12 @@
+{
+  /// Optional. Absolute path to `uvx`. Leave unset to use `uvx` from PATH.
+  // "uvx_path": "/Users/you/.local/bin/uvx",
+  /// Optional. Unity instance to target by default
+  /// (project name, hash, or "Name@hash").
+  // "default_instance": "MyUnityProject",
+  /// Optional. Source passed to `uvx --from`. Defaults to "mcpforunityserver".
+  /// May be a pinned package version, git URL, or local server directory.
+  // "server_source": "mcpforunityserver==10.3.0",
+  /// Optional. Extra environment variables for the Unity MCP server process.
+  // "env": { "DISABLE_TELEMETRY": "1" }
+}

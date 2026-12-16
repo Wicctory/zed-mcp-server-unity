@@ -1,0 +1,14 @@
+id = "mcp-server-unity"
+name = "Unity MCP Server"
+description = "Connect Zed's agent to the Unity Editor through MCP for Unity."
+version = "0.1.0"
+schema_version = 1
+authors = ["Wiktor Okuń <wokun@edu.cdv.pl>"]
+
+[[capabilities]]
+kind = "process:exec"
+command = "*"
+args = ["--version"]
+
+[context_servers.mcp-server-unity]
+name = "Unity MCP"

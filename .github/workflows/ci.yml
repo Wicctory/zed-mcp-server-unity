@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Check, test & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+          components: rustfmt, clippy
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Check version consistency
+        run: |
+          cargo_version="$(cargo metadata --no-deps --locked --format-version 1 | python3 -c 'import json, sys; print(json.load(sys.stdin)["packages"][0]["version"])')"
+          extension_version="$(python3 -c 'import tomllib; print(tomllib.load(open("extension.toml", "rb"))["version"])')"
+          if [ "$cargo_version" != "$extension_version" ]; then
+            echo "Version mismatch: Cargo.toml is $cargo_version, extension.toml is $extension_version" >&2
+            exit 1
+          fi
+
+      - name: Lint
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Run tests
+        run: cargo test --locked
+
+      - name: Build WebAssembly extension
+        run: cargo build --release --locked --target wasm32-wasip2
+
+      - name: Verify extension artifact
+        run: test -f target/wasm32-wasip2/release/mcp_server_unity.wasm
